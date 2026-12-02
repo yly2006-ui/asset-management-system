@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.ruoyi.asset.mapper.AssetPurchaseMapper">
+
+    <select id="getPageList" resultType="com.ruoyi.asset.domain.vo.Purchase.AssetPurchaseListVo">
+        SELECT
+        t1.purchase_id,
+        t1.purchase_no,
+        t1.asset_name,
+        t1.supplier_id,
+        t1.purchase_number,
+        t1.storage_number,
+        t3.specification,
+        t3.material,
+        t3.purchase_price,
+        t3.sale_price,
+        t1.storage_status,
+        t1.audit_status,
+        t3.size,
+        t1.submission_status,
+        t4.unit_name
+        FROM asset_purchase t1
+        LEFT JOIN asset_supplier t2 ON t1.supplier_id = t2.supplier_id
+        LEFT JOIN asset_category t3 ON t2.supplier_id = t3.supplier_id
+        AND t1.category_id = t3.category_id
+        LEFT JOIN asset_unit t4 ON t3.unit_id = t4.unit_id
+        ${ew.customSqlSegment}
+        ORDER BY t1.create_time DESC
+    </select>
+
+
+    <select id="getLists" resultType="com.ruoyi.asset.domain.vo.Purchase.AssetPurchaseExportList">
+        SELECT
+            t1.purchase_id,
+            t1.purchase_no,
+            t1.asset_name,
+            t1.supplier_id,
+            t1.purchase_number,
+            t1.storage_number,
+            t3.specification,
+            t3.material,
+            t3.purchase_price,
+            t3.sale_price,
+            t1.storage_status,
+            t3.size,
+            t1.audit_status,
+            t1.submission_status,
+            t4.unit_name
+        FROM asset_purchase t1
+                 LEFT JOIN asset_supplier t2
+                           ON t1.supplier_id=t2.supplier_id
+                 LEFT JOIN asset_category t3
+                           ON t2.supplier_id=t3.supplier_id
+                 LEFT JOIN asset_unit t4
+                           ON t3.unit_id=t4.unit_id
+        <where>
+            t1.del_flag=0
+            AND t1.category_id=t3.category_id
+            AND t3.unit_id=t4.unit_id
+            <if test="purchaseIds != null and !purchaseIds.isEmpty()">
+               AND purchase_id IN
+                <foreach collection="purchaseIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY t1.create_time DESC
+    </select>
+
+
+
+    <select id="getDetail" resultType="com.ruoyi.asset.domain.vo.Purchase.AssetPurchaseListVo">
+        SELECT
+            t1.purchase_id,
+            t1.purchase_no,
+            t1.asset_name,
+            t1.supplier_id,
+            t1.purchase_number,
+            t1.storage_number,
+            t3.specification,
+            t3.material,
+            t3.purchase_price,
+            t3.sale_price,
+            t1.storage_status,
+            t1.audit_status,
+            t3.size,
+            t1.submission_status,
+            t4.unit_name
+        FROM asset_purchase t1
+                 LEFT JOIN asset_supplier t2
+                           ON t1.supplier_id=t2.supplier_id
+                 LEFT JOIN asset_category t3
+                           ON t2.supplier_id=t3.supplier_id
+                 LEFT JOIN asset_unit t4
+                           ON t3.unit_id=t4.unit_id
+        WHERE t1.del_flag=0 AND t1.category_id=t3.category_id AND t3.unit_id=t4.unit_id AND t1.purchase_id=#{purchaseId}
+    </select>
+
+    <select id="selectByIdForUpdate" resultType="AssetPurchase">
+        SELECT * FROM asset_purchase
+        WHERE purchase_id = #{PurchaseId} FOR UPDATE
+    </select>
+
+
+
+</mapper>

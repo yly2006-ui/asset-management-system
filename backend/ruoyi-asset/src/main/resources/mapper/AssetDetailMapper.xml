@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.ruoyi.asset.mapper.AssetDetailMapper">
+
+
+    <select id="queryPage" resultType="assetDetailListVo">
+
+        SELECT
+            ad.asset_id,
+            ad.asset_name,
+            ac.purchase_price,
+            au.unit_name,
+            ad.purchase_date,
+            ad.stock_status,
+            ad.status,
+            ad.user_name
+        FROM
+            asset_detail ad
+                LEFT JOIN
+            asset_category ac ON ad.category_id = ac.category_id
+                LEFT JOIN
+            asset_unit au ON ad.unit_id = au.unit_id
+            ${ew.customSqlSegment}
+        ORDER BY ad.create_time DESC
+
+    </select>
+    <select id="repair" resultType="com.ruoyi.asset.domain.param.create.RepairCreate">
+        SELECT
+            ad.asset_id,
+                ad.asset_name,
+                ad.warehouse_id,
+                asp.type
+        FROM
+            asset_detail ad
+                LEFT JOIN
+            asset_category ac ON ad.category_id = ac.category_id
+                LEFT JOIN
+            asset_supplier asp ON ac.supplier_id = asp.supplier_id
+        WHERE
+            ad.asset_id = #{assetId};
+
+
+    </select>
+
+
+</mapper>
